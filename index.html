@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sareth Life Dashboard</title>
+<style>
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:#f5f5f5;
+  color:#121212;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  min-height:100vh;
+  transition: background 0.3s, color 0.3s;
+}
+.container{
+  text-align:center;
+  width:90%;
+  max-width:450px;
+}
+h1{ font-size:32px; margin-bottom:5px; }
+.clock{ font-size:24px; font-weight:bold; margin-bottom:20px; }
+.inputs{ margin-bottom:20px; }
+select, button{
+  padding:10px;
+  margin:5px;
+  border:none;
+  border-radius:5px;
+  font-size:16px;
+  transition: all 0.3s;
+}
+button{ font-weight:bold; cursor:pointer; }
+.card{
+  background:#e0e0e0;
+  padding:25px;
+  margin:15px 0;
+  border-radius:15px;
+  box-shadow:0 6px 10px rgba(0,0,0,0.1);
+  transition: background 0.3s, color 0.3s;
+}
+.label{ font-size:20px; margin-bottom:10px; }
+.number{ font-size:36px; font-weight:bold; }
+.dark-mode{
+  background:#121212;
+  color:white;
+}
+
+/* Star button */
+#darkModeBtn {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 999;
+  width: 25px;
+  height: 25px;
+  font-size: 16px;
+  border: none;
+  border-radius: 50%;
+  background: none;  /* Only the star shows */
+  color: #FFD700;   /* Bright gold star */
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
+}
+
+#darkModeBtn:hover {
+  transform: scale(1.3);
+}
+
+/* Dark Mode Body */
+body.dark-mode {
+  background: #121212;  /* Dark background */
+  color: #FFFFFF;       /* All text white */
+}
+
+/* Cards & other elements in Dark Mode */
+body.dark-mode .card {
+  background: rgba(255, 255, 255, 0.1); /* translucent dark cards */
+  color: #FFFFFF;
+}
+
+body.dark-mode select, 
+body.dark-mode button {
+  background: #1e1e1e;
+  color: #FFFFFF;
+  border: 1px solid #444;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>⏳ SLife Dashboard</h1>
+
+<!-- Star Dark Mode Toggle -->
+<button id="darkModeBtn" onclick="toggleDarkMode()">⭐</button>
+
+<!-- Real Date + Time -->
+<div class="clock" id="clock">Loading...</div>
+
+<p>Enter your birth date:</p>
+<div class="inputs">
+  <select id="day"><option value="">Day</option></select>
+  <select id="month">
+    <option value="">Month</option>
+    <option value="0">January</option>
+    <option value="1">February</option>
+    <option value="2">March</option>
+    <option value="3">April</option>
+    <option value="4">May</option>
+    <option value="5">June</option>
+    <option value="6">July</option>
+    <option value="7">August</option>
+    <option value="8">September</option>
+    <option value="9">October</option>
+    <option value="10">November</option>
+    <option value="11">December</option>
+  </select>
+  <select id="year"><option value="">Year</option></select>
+  <button onclick="calculateLife()">Enter</button>
+</div>
+
+<div id="results" style="display:none">
+  <div class="card">
+    <div class="label">📅 Today</div>
+    <div class="number" id="today"></div>
+  </div>
+  <div class="card">
+    <div class="label">🎂 Age</div>
+    <div class="number" id="age"></div>
+  </div>
+  <div class="card">
+    <div class="label">📅 Days</div>
+    <div class="number" id="days"></div>
+  </div>
+  <div class="card">
+    <div class="label">⏰ Hours</div>
+    <div class="number" id="hours"></div>
+  </div>
+  <div class="card">
+    <div class="label">⏱ Minutes</div>
+    <div class="number" id="minutes"></div>
+  </div>
+  <div class="card">
+    <div class="label">⚡ Seconds</div>
+    <div class="number" id="seconds"></div>
+  </div>
+</div>
+</div>
+
+<script>
+let birthDate = null;
+
+// Fill day and year dropdowns
+for(let d=1; d<=31; d++){ document.getElementById("day").innerHTML += `<option value="${d}">${d}</option>` }
+let currentYear = new Date().getFullYear();
+for(let y=currentYear; y>=1900; y--){ document.getElementById("year").innerHTML += `<option value="${y}">${y}</option>` }
+
+// Toggle Dark Mode
+function toggleDarkMode() {
+  document.body.classList.toggle("dark-mode");
+}
+
+// Update Real Date + Time
+function updateClock(){
+  let now = new Date()
+  let day = now.getDate().toString().padStart(2,'0')
+  let month = (now.getMonth()+1).toString().padStart(2,'0')
+  let year = now.getFullYear()
+  let h = now.getHours().toString().padStart(2,'0')
+  let m = now.getMinutes().toString().padStart(2,'0')
+  let s = now.getSeconds().toString().padStart(2,'0')
+  document.getElementById("clock").innerText = `${day}/${month}/${year} ${h}:${m}:${s}`
+}
+setInterval(updateClock,1000)
+updateClock()
+
+// Calculate Life
+function calculateLife(){
+  let day = document.getElementById("day").value
+  let month = document.getElementById("month").value
+  let year = document.getElementById("year").value
+  if(!day || !month || !year){ alert("Please select Day, Month and Year"); return }
+  birthDate = new Date(year, month, day)
+  document.getElementById("results").style.display="block"
+  updateLife()
+}
+
+// Update Life every second
+function updateLife(){
+  if(!birthDate) return
+  let now = new Date()
+  let diff = now - birthDate
+
+  let days = Math.floor(diff / (1000*60*60*24))
+  let hours = Math.floor(diff / (1000*60*60))
+  let minutes = Math.floor(diff / (1000*60))
+  let seconds = Math.floor(diff / 1000)
+  document.getElementById("days").innerText = days.toLocaleString()
+  document.getElementById("hours").innerText = hours.toLocaleString()
+  document.getElementById("minutes").innerText = minutes.toLocaleString()
+  document.getElementById("seconds").innerText = seconds.toLocaleString()
+
+  document.getElementById("today").innerText = now.toDateString()
+
+  let ageYears = now.getFullYear() - birthDate.getFullYear()
+  let ageMonths = now.getMonth() - birthDate.getMonth()
+  let ageDays = now.getDate() - birthDate.getDate()
+  if(ageDays < 0){ ageMonths--; ageDays += 30 }
+  if(ageMonths < 0){ ageYears--; ageMonths += 12 }
+
+  let ageStr = ""
+  if(ageYears > 0) ageStr += ageYears + "Y "
+  if(ageMonths > 0) ageStr += ageMonths + "M "
+  if(ageDays > 0) ageStr += ageDays + "D"
+  document.getElementById("age").innerText = ageStr.trim()
+}
+setInterval(updateLife,1000)
+</script>
+
+</body>
+</html>
